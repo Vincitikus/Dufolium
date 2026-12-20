@@ -67,5 +67,5 @@ Download Dufolium only from the [Releases](https://github.com/Vincitikus/Dufoliu
 
 | File | SHA-256 |
 | --- | --- |
-| `Dufolium-v0.1.0.apk` | [FILL at release from `<apk>.sha256`] |
-| Signing certificate | [FILL at release from `<apk>.cert-sha256.txt`] |
+| `Dufolium-v0.1.0.apk` | `0d7b03132bb56a93a1bc5aa8e74e14a2002fa60187ccbe4bb1bcabd82d344a15` |
+| Signing certificate | `699c09ccd0317c2d6c47f870a9ed8192a4897c5bb931b61a51df65b0d47cdc10` |
