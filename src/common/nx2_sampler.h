@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include <string>
+
+namespace Nx2Sampler {
+
+// DUFOLIUM_SAMPLE=<thread names>: a sampling profiler for named host threads (Windows only).
+// Names are comma separated; a name ending in '*' matches by prefix (CPUCore_*). From
+// DUFOLIUM_SAMPLE_START seconds (default 60) for DUFOLIUM_SAMPLE_SECONDS (default 30), each
+// thread is paused about 1000 times a second and its call stack recorded; the counts per
+// function (where the thread is, and everything on its stack) go to DUFOLIUM_SAMPLE_OUT
+// (default nx2_samples.txt).
+void StartFromEnvironment();
+
+/// Samples the named threads for `seconds` now (blocking), writes the report to `out` (and
+/// the folded stacks to `out`.folded) and returns the report.
+std::string Sample(const char* names, double seconds, const std::string& out);
+
+} // namespace Nx2Sampler

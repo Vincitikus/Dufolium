@@ -1,0 +1,489 @@
+# SPDX-FileCopyrightText: 2026 Dufolium contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# SPDX-FileCopyrightText: 2018 yuzu Emulator Project
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+add_subdirectory(host_shaders)
+add_subdirectory(gpu_logging)
+
+add_library(video_core STATIC
+    buffer_cache/buffer_base.h
+    buffer_cache/buffer_cache_base.h
+    buffer_cache/buffer_cache.cpp
+    buffer_cache/buffer_cache.h
+    buffer_cache/memory_tracker_base.h
+    buffer_cache/usage_tracker.h
+    buffer_cache/virtual_range_cache.h
+    buffer_cache/word_manager.h
+    bounded_store.h
+    cache_types.h
+    capture.h
+    cdma_pusher.cpp
+    cdma_pusher.h
+    compatible_formats.cpp
+    compatible_formats.h
+    control/channel_state.cpp
+    control/channel_state.h
+    control/channel_state_cache.cpp
+    control/channel_state_cache.h
+    control/scheduler.cpp
+    control/scheduler.h
+    delayed_destruction_ring.h
+    dirty_flags.cpp
+    dirty_flags.h
+    dma_pusher.cpp
+    dma_pusher.h
+    evicted_pointer_slots.h
+    engines/sw_blitter/blitter.cpp
+    engines/sw_blitter/blitter.h
+    engines/sw_blitter/converter.cpp
+    engines/sw_blitter/converter.h
+    engines/const_buffer_info.h
+    engines/draw_manager.cpp
+    engines/engine_interface.h
+    engines/engine_upload.cpp
+    engines/engine_upload.h
+    engines/fermi_2d.cpp
+    engines/fermi_2d.h
+    engines/kepler_compute.cpp
+    engines/kepler_compute.h
+    engines/kepler_memory.cpp
+    engines/kepler_memory.h
+    engines/maxwell_3d.cpp
+    engines/maxwell_3d.h
+    engines/maxwell_dma.cpp
+    engines/maxwell_dma.h
+    engines/puller.cpp
+    engines/puller.h
+    framebuffer_config.cpp
+    framebuffer_config.h
+    render_trace.h
+    fsr.cpp
+    fsr.h
+    game_dlss_status.cpp
+    game_dlss_status.h
+    host1x/codecs/decoder.cpp
+    host1x/codecs/decoder.h
+    host1x/codecs/h264.cpp
+    host1x/codecs/h264.h
+    host1x/codecs/vp8.cpp
+    host1x/codecs/vp8.h
+    host1x/codecs/vp9.cpp
+    host1x/codecs/vp9.h
+    host1x/codec_types.h
+    host1x/ffmpeg.cpp
+    host1x/ffmpeg.h
+    host1x/control.cpp
+    host1x/control.h
+    host1x/gpu_device_memory_manager.cpp
+    host1x/gpu_device_memory_manager.h
+    host1x/h264_packet.h
+    host1x/host1x.cpp
+    host1x/host1x.h
+    host1x/nvdec.cpp
+    host1x/nvdec.h
+    host1x/nvdec_common.h
+    host1x/nx2_video_decoder.cpp
+    host1x/nx2_video_decoder.h
+    host1x/syncpoint_manager.cpp
+    host1x/syncpoint_manager.h
+    host1x/vic.cpp
+    host1x/vic.h
+    macro.cpp
+    macro.h
+    macro_memo.h
+    macro_turing.h
+    fence_manager.h
+    gpu.cpp
+    gpu.h
+    gpu_timestamp.h
+    gpu_split.cpp
+    nx2_thread_meters.cpp
+    nx2_thread_meters.h
+    gpu_split.h
+    gpu_thread.cpp
+    gpu_thread.h
+    guest_memory.h
+    invalidation_accumulator.h
+    memory_manager.cpp
+    memory_manager.h
+    page_filter.h
+    native_qmd.h
+    native_query_trace.h
+    nx2.h
+    nx2_cmdpage_diag.h
+    nx2_debug_control.cpp
+    nx2_debug_control.h
+    nx2_crumbs.cpp
+    nx2_crumbs.h
+    nx2_fast_draw.cpp
+    nx2_draw_keep.h
+    nx2_fast_draw.h
+    nx2_pass_replay_sizing.h
+    nx2_profile.h
+    nx2_render_hop_probe.h
+    switch_use_counter.h
+    nx2_perf.h
+    nx2_async_readback.h
+    nx2_download_trace.h
+    pending_maps.h
+    present.h
+    pte_kind.h
+    query_cache/bank_base.h
+    query_cache/query_base.h
+    query_cache/query_cache_base.h
+    query_cache/query_cache.h
+    query_cache/query_lean.h
+    query_cache/query_stream.h
+    query_cache/types.h
+    query_cache.h
+    query_dma.h
+    rasterizer_interface.h
+    renderer_base.cpp
+    renderer_base.h
+
+    # Null
+    renderer_null/null_rasterizer.cpp
+    renderer_null/null_rasterizer.h
+    renderer_null/renderer_null.cpp
+    renderer_null/renderer_null.h
+
+    # Vulkan
+    renderer_vulkan/present/anti_alias_pass.h
+    renderer_vulkan/present/filters.cpp
+    renderer_vulkan/present/filters.h
+    renderer_vulkan/present/fsr.cpp
+    renderer_vulkan/present/fsr.h
+    renderer_vulkan/present/fsr3.cpp
+    renderer_vulkan/present/fsr3.h
+    renderer_vulkan/present/fxaa.cpp
+    renderer_vulkan/present/fxaa.h
+    renderer_vulkan/present/layer.cpp
+    renderer_vulkan/present/layer.h
+    renderer_vulkan/present/present_push_constants.h
+    renderer_vulkan/present/smaa.cpp
+    renderer_vulkan/present/smaa.h
+    renderer_vulkan/present/sgsr.cpp
+    renderer_vulkan/present/sgsr.h
+    renderer_vulkan/present/util.cpp
+    renderer_vulkan/present/util.h
+    renderer_vulkan/present/window_adapt_pass.cpp
+    renderer_vulkan/present/window_adapt_pass.h
+    renderer_vulkan/blit_image.cpp
+    renderer_vulkan/blit_image.h
+    renderer_vulkan/fixed_pipeline_state.cpp
+    renderer_vulkan/fixed_pipeline_state.h
+    renderer_vulkan/framebuffer_clear_layers.h
+    renderer_vulkan/framebuffer_limits.h
+    renderer_vulkan/maxwell_to_vk.cpp
+    renderer_vulkan/maxwell_to_vk.h
+    renderer_vulkan/pipeline_build.h
+    renderer_vulkan/pipeline_build_trace.h
+    renderer_vulkan/pipeline_helper.h
+    renderer_vulkan/pipeline_optimization.h
+    renderer_vulkan/pipeline_shader_emission.h
+    renderer_vulkan/pipeline_statistics.cpp
+    renderer_vulkan/pipeline_statistics.h
+    renderer_vulkan/renderer_vulkan.h
+    renderer_vulkan/renderer_vulkan.cpp
+    renderer_vulkan/vk_blit_screen.cpp
+    renderer_vulkan/vk_blit_screen.h
+    renderer_vulkan/vk_buffer_cache_base.cpp
+    renderer_vulkan/vk_buffer_cache.cpp
+    renderer_vulkan/vk_buffer_cache.h
+    renderer_vulkan/vk_command_pool.cpp
+    renderer_vulkan/vk_command_pool.h
+    renderer_vulkan/vk_compute_pass.cpp
+    renderer_vulkan/vk_compute_pass.h
+    renderer_vulkan/vk_fsr3_upscaler.cpp
+    renderer_vulkan/vk_fsr3_upscaler.h
+    renderer_vulkan/vk_dlss_network_probe.cpp
+    renderer_vulkan/vk_dlss_network_probe.h
+    renderer_vulkan/vk_compute_pipeline.cpp
+    renderer_vulkan/vk_compute_pipeline.h
+    renderer_vulkan/vk_cooperative_hmma_test.cpp
+    renderer_vulkan/vk_cooperative_hmma_test.h
+    renderer_vulkan/vk_descriptor_buffer.cpp
+    renderer_vulkan/vk_descriptor_buffer.h
+    renderer_vulkan/vk_descriptor_pool.cpp
+    renderer_vulkan/vk_descriptor_pool.h
+    renderer_vulkan/vk_fence_manager.cpp
+    renderer_vulkan/vk_fence_manager.h
+    renderer_vulkan/vk_flash_watch_off.h
+    renderer_vulkan/vk_indirect_readback.h
+    renderer_vulkan/vk_frame_dump.cpp
+    renderer_vulkan/vk_frame_dump.h
+    renderer_vulkan/vk_graphics_pipeline.cpp
+    renderer_vulkan/vk_graphics_pipeline.h
+    renderer_vulkan/vk_pipeline_library.cpp
+    renderer_vulkan/vk_pipeline_library.h
+    renderer_vulkan/vk_file_stages.cpp
+    renderer_vulkan/vk_file_stages.h
+    renderer_vulkan/pipeline_records.cpp
+    renderer_vulkan/pipeline_records.h
+    renderer_vulkan/translation_answers.cpp
+    renderer_vulkan/translation_answers.h
+    renderer_vulkan/vk_image_watch.cpp
+    renderer_vulkan/vk_image_watch.h
+    renderer_vulkan/vk_multi_range_buffer.cpp
+    renderer_vulkan/vk_multi_range_buffer.h
+    renderer_vulkan/vk_master_semaphore.cpp
+    renderer_vulkan/vk_master_semaphore.h
+    renderer_vulkan/vk_pass_timer.h
+    renderer_vulkan/vk_draw_profile.h
+    nx2_draw_profile.h
+    nx2_qmd_watch.h
+    nx2_mme_hle.h
+    nx2_thread_cpu.h
+    nx2_wait_reasons.h
+    renderer_vulkan/vk_pipeline_cache.cpp
+    renderer_vulkan/vk_pipeline_cache.h
+    renderer_vulkan/vk_pipeline_cache_records.cpp
+    renderer_vulkan/vk_pipeline_cache_records.h
+    renderer_vulkan/vk_present_manager.cpp
+    renderer_vulkan/vk_present_manager.h
+    renderer_vulkan/vk_query_cache.cpp
+    renderer_vulkan/vk_query_cache.h
+    renderer_vulkan/vk_rasterizer.cpp
+    renderer_vulkan/vk_rasterizer.h
+    renderer_vulkan/submission_policy.h
+    renderer_vulkan/vk_render_pass_cache.cpp
+    renderer_vulkan/vk_render_pass_cache.h
+    renderer_vulkan/vk_resource_pool.cpp
+    renderer_vulkan/vk_resource_pool.h
+    renderer_vulkan/vk_scheduler.cpp
+    renderer_vulkan/vk_scheduler.h
+    renderer_vulkan/upload_batch.h
+    renderer_vulkan/fragment_barrier_state.h
+    renderer_vulkan/vk_shader_util.cpp
+    renderer_vulkan/vk_shader_util.h
+    renderer_vulkan/vk_staging_buffer_pool.cpp
+    renderer_vulkan/vk_staging_buffer_pool.h
+    renderer_vulkan/vk_state_tracker.cpp
+    renderer_vulkan/vk_state_tracker.h
+    renderer_vulkan/vk_swapchain.cpp
+    renderer_vulkan/vk_swapchain.h
+    renderer_vulkan/vk_texture_cache.cpp
+    renderer_vulkan/vk_texture_cache.h
+    renderer_vulkan/vk_sampler_variant_key.h
+    renderer_vulkan/vk_texture_cache_base.cpp
+    renderer_vulkan/vk_turbo_mode.cpp
+    renderer_vulkan/vk_turbo_mode.h
+    renderer_vulkan/vk_update_descriptor.cpp
+    renderer_vulkan/vk_update_descriptor.h
+    renderer_vulkan/descriptor_payload_growth.h
+    vulkan_common/vulkan_debug_callback.cpp
+    vulkan_common/vulkan_debug_callback.h
+    vulkan_common/one_copy_probe.cpp
+    vulkan_common/one_copy_probe.h
+    vulkan_common/vulkan_device.cpp
+    vulkan_common/vulkan_device.h
+    vulkan_common/vulkan_instance.cpp
+    vulkan_common/vulkan_instance.h
+    vulkan_common/vulkan_library.cpp
+    vulkan_common/vulkan_library.h
+    vulkan_common/unbacked_fallback.h
+    vulkan_common/vulkan_memory_allocator.cpp
+    vulkan_common/vulkan_memory_allocator.h
+    vulkan_common/vulkan_surface.cpp
+    vulkan_common/vulkan_surface.h
+    vulkan_common/vulkan_wrapper.cpp
+    vulkan_common/vulkan_wrapper.h
+    vulkan_common/aftermath_dump.h
+    vulkan_common/nsight_aftermath_tracker.h
+    vulkan_common/vma.h
+    vulkan_common/vulkan.h
+
+    shader_cache.cpp
+    shader_cache.h
+    shader_environment.cpp
+    shader_environment.h
+    shader_handle_program.h
+    shader_notify.cpp
+    shader_notify.h
+    shader_warm/graphics_audit.cpp
+    shader_warm/graphics_audit.h
+    shader_warm/shader_archives.cpp
+    shader_warm/shader_archives.h
+    shader_warm/shader_warm_builder.cpp
+    shader_warm/shader_warm_builder.h
+    shader_warm/warm_records.cpp
+    shader_warm/warm_records.h
+    smaa_area_tex.h
+    smaa_search_tex.h
+    surface.cpp
+    surface.h
+    texture_cache/accelerated_swizzle.cpp
+    texture_cache/accelerated_swizzle.h
+    texture_cache/decode_bc.cpp
+    texture_cache/decode_bc.h
+    texture_cache/descriptor_table.h
+    texture_cache/eviction_age.h
+    texture_cache/formatter.cpp
+    texture_cache/formatter.h
+    texture_cache/format_lookup_table.cpp
+    texture_cache/format_lookup_table.h
+    texture_cache/image_base.cpp
+    texture_cache/image_base.h
+    texture_cache/host_memory_limit.h
+    texture_cache/host_mip_limits.h
+    texture_cache/image_info.cpp
+    texture_cache/image_info.h
+    texture_cache/image_view_base.cpp
+    texture_cache/image_view_base.h
+    texture_cache/image_view_info.cpp
+    texture_cache/image_view_info.h
+    texture_cache/render_targets.h
+    texture_cache/samples_helper.h
+    texture_cache/stale_pages.h
+    texture_cache/texture_cache.cpp
+    texture_cache/texture_cache.h
+    texture_cache/blit_trace.h
+    texture_cache/texture_cache_base.h
+    texture_cache/types.h
+    texture_cache/util.cpp
+    texture_cache/util.h
+    textures/astc.h
+    textures/astc.cpp
+    textures/bcn.cpp
+    textures/bcn.h
+    textures/decoders.cpp
+    textures/decoders.h
+    textures/texture.cpp
+    textures/texture.h
+    textures/unswizzle_worker.cpp
+    textures/unswizzle_worker.h
+    textures/workers.cpp
+    textures/workers.h
+    transform_feedback.cpp
+    transform_feedback.h
+    video_core.cpp
+    video_core.h
+)
+
+if (DUFOLIUM_FLASH_WATCH)
+    target_sources(video_core PRIVATE
+        renderer_vulkan/vk_flash_watch.cpp
+        renderer_vulkan/vk_flash_watch.h
+    )
+    target_compile_definitions(video_core PUBLIC DUFOLIUM_FLASH_WATCH)
+endif()
+
+if (ENABLE_LSFG)
+    target_sources(video_core PRIVATE
+        frame_gen/lossless_dll.cpp
+        frame_gen/lossless_dll.h
+        frame_gen/lsfg_translate.cpp
+        frame_gen/lsfg_translate.h
+        renderer_vulkan/present/frame_gen.cpp
+        renderer_vulkan/present/frame_gen.h
+        renderer_vulkan/present/fsr3_frame_gen.cpp
+        renderer_vulkan/present/fsr3_frame_gen.h
+        renderer_vulkan/present/frame_gen_pacer.cpp
+        renderer_vulkan/present/frame_gen_pacer.h
+        renderer_vulkan/present/lsfg_alpha.cpp
+        renderer_vulkan/present/lsfg_alpha.h
+        renderer_vulkan/present/lsfg_beta.cpp
+        renderer_vulkan/present/lsfg_beta.h
+        renderer_vulkan/present/lsfg_chain.cpp
+        renderer_vulkan/present/lsfg_chain.h
+        renderer_vulkan/present/lsfg_common.cpp
+        renderer_vulkan/present/lsfg_common.h
+        renderer_vulkan/present/lsfg_delta.cpp
+        renderer_vulkan/present/lsfg_delta.h
+        renderer_vulkan/present/lsfg_gamma.cpp
+        renderer_vulkan/present/lsfg_gamma.h
+        renderer_vulkan/present/lsfg_generate.cpp
+        renderer_vulkan/present/lsfg_generate.h
+        renderer_vulkan/present/lsfg_mipmaps.cpp
+        renderer_vulkan/present/lsfg_mipmaps.h
+        renderer_vulkan/present/lsfg_shaders.cpp
+        renderer_vulkan/present/lsfg_shaders.h
+    )
+    target_compile_definitions(video_core PUBLIC HAS_LSFG)
+endif()
+
+if (ENABLE_RESHADE)
+    set(BUNDLED_FX_DIR ${CMAKE_SOURCE_DIR}/dist/post_shaders)
+    set(BUNDLED_FX_HEADER ${CMAKE_CURRENT_BINARY_DIR}/bundled_fx_effects.h)
+    file(GLOB BUNDLED_FX_FILES ${BUNDLED_FX_DIR}/*.fx)
+
+    add_custom_command(
+        OUTPUT ${BUNDLED_FX_HEADER}
+        COMMAND ${CMAKE_COMMAND} -P
+            ${CMAKE_CURRENT_SOURCE_DIR}/post_processing/GenerateBundledEffects.cmake
+            ${BUNDLED_FX_DIR} ${BUNDLED_FX_HEADER}
+        DEPENDS ${BUNDLED_FX_FILES}
+    )
+
+    set(BUNDLED_PRESET_DIR ${CMAKE_SOURCE_DIR}/dist/post_presets)
+    set(BUNDLED_PRESET_HEADER ${CMAKE_CURRENT_BINARY_DIR}/bundled_fx_presets.h)
+    file(GLOB BUNDLED_PRESET_FILES ${BUNDLED_PRESET_DIR}/*.fxp)
+
+    add_custom_command(
+        OUTPUT ${BUNDLED_PRESET_HEADER}
+        COMMAND ${CMAKE_COMMAND} -P
+            ${CMAKE_CURRENT_SOURCE_DIR}/post_processing/GenerateBundledPresets.cmake
+            ${BUNDLED_PRESET_DIR} ${BUNDLED_PRESET_HEADER}
+        DEPENDS ${BUNDLED_PRESET_FILES}
+    )
+
+    target_sources(video_core PRIVATE
+        post_processing/fx_chain.cpp
+        post_processing/fx_chain.h
+        post_processing/fx_compile.cpp
+        post_processing/fx_compile.h
+        post_processing/fx_effect.cpp
+        post_processing/fx_effect.h
+        post_processing/fx_preset.cpp
+        post_processing/fx_preset.h
+        renderer_vulkan/present/post_process.cpp
+        renderer_vulkan/present/post_process.h
+        ${BUNDLED_FX_HEADER}
+        ${BUNDLED_PRESET_HEADER}
+    )
+    target_include_directories(video_core PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+    target_link_libraries(video_core PRIVATE reshadefx::reshadefx)
+    target_compile_definitions(video_core PUBLIC HAS_RESHADE)
+endif()
+
+target_link_libraries(video_core PUBLIC common core)
+# Shader precache builder: game archives use zstd (also with dictionaries) and zlib.
+target_link_libraries(video_core PRIVATE zstd::zstd ZLIB::ZLIB)
+target_link_libraries(video_core PUBLIC shader_recompiler stb bc_decoder gpu_logging)
+
+target_include_directories(video_core PUBLIC ${FFmpeg_INCLUDE_DIR})
+
+target_link_libraries(video_core PRIVATE ${FFmpeg_LIBRARIES})
+target_link_options(video_core PRIVATE ${FFmpeg_LDFLAGS})
+
+add_dependencies(video_core host_shaders)
+target_include_directories(video_core PRIVATE ${HOST_SHADERS_INCLUDE})
+
+target_link_libraries(video_core PRIVATE sirit::sirit)
+
+# Header-only stuff needed by all dependent targets
+target_link_libraries(video_core PUBLIC Vulkan::Headers Vulkan::UtilityHeaders GPUOpen::VulkanMemoryAllocator)
+
+target_compile_options(video_core PRIVATE
+    $<$<COMPILE_LANGUAGE:C,CXX>:-Wconversion>
+    $<$<COMPILE_LANGUAGE:C,CXX>:-Wno-sign-conversion>)
+
+if (ARCHITECTURE_arm64)
+    target_link_libraries(video_core PRIVATE dynarmic::dynarmic)
+endif()
+
+if (ANDROID AND ARCHITECTURE_arm64)
+    target_link_libraries(video_core PRIVATE adrenotools)
+endif()
+
+if (ANDROID)
+    # MediaCodec decodes the Switch 2 AV1 movies the bundled Android FFmpeg has no decoder for.
+    target_link_libraries(video_core PRIVATE mediandk)
+endif()
+
+create_target_directory_groups(video_core)

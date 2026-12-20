@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2026 Dufolium contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Problem report
+description: Report one specific problem and attach the Dufolium report file.
+title: "[Problem] "
+labels: ["problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping test Dufolium.
+        Please read the testing guide first: https://github.com/Vincitikus/Dufolium/blob/main/TESTING.md
+        Do not post keys, firmware, or game files, and do not link to them.
+        Reports about games, keys, or firmware that were downloaded instead of dumped from your own console are closed without a reply, and posts that share or link them are deleted.
+
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      description: Confirm both rules before sending this report.
+      options:
+        - label: I dumped my keys, firmware, and games from my own Nintendo Switch 2.
+          required: true
+        - label: This report has no keys, firmware, game files, or links to them.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Dufolium version
+      description: From About in Dufolium.
+      placeholder: v0.1.0-experimental-3
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Your phone or handheld brand and model.
+      placeholder: AYN Odin 3
+    validations:
+      required: true
+
+  - type: input
+    id: chipset
+    attributes:
+      label: Chipset, GPU, and RAM
+      description: Copy this from the Device section at the top of dufolium-report.txt.
+      placeholder: Snapdragon 8 Elite, Adreno 830, 16 GB RAM
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: Android version and API level.
+      placeholder: Android 15 (API 35)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: driver
+    attributes:
+      label: GPU driver
+      description: Which GPU driver are you using for this test?
+      options:
+        - Turnip v27.0.0-R3 (StevenMXZ, recommended)
+        - MrPurple666's Turnip (purple-turnip)
+        - Another Turnip driver
+        - My device's own driver (the default)
+        - I don't know
+    validations:
+      required: true
+
+  - type: input
+    id: driver_version
+    attributes:
+      label: Driver name and version
+      description: As the GPU driver manager or report file shows it.
+      placeholder: Turnip v27.0.0-R3 / Qualcomm build number
+    validations:
+      required: false
+
+  - type: input
+    id: game
+    attributes:
+      label: Game and its version
+      description: Include update version if you know it.
+      placeholder: Game name 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: format
+    attributes:
+      label: Game format
+      description: Which format are you launching?
+      options:
+        - .nup
+        - .xci
+        - .nsp
+        - A decrypted folder (exefs and romfs inside)
+        - Something else, or I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell us what you saw and what you expected instead.
+      placeholder: The app closed when I entered a new area. I expected it to keep running.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Where in the game it happened and what you did just before.
+      placeholder: |
+        1. Launch the game.
+        2. Load save slot 1.
+        3. Walk through the first door in the starting area.
+        4. Wait about 10 seconds.
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings you changed
+      description: List anything changed from default, or write "none".
+      placeholder: Resolution 2X, docked mode on. Or write none.
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: In Dufolium, open Settings, tap Share debug logs, and save dufolium-report.txt, or share it to the GitHub app. Then drag it into this box, or tap the attach-files line under it. If the game closed by itself, reopen Dufolium and do this before starting a game.
+      placeholder: Drag dufolium-report.txt here, or tap below to attach it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Optional, but very helpful for graphics problems.
+      placeholder: Drag screenshots or video here.
+    validations:
+      required: false

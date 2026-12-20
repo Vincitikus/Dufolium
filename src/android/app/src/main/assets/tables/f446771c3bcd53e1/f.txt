@@ -1,0 +1,23 @@
+# Frame rate table (Dufolium answers). Each entry is listed in the game's Add-Ons.
+# Format: src/core/file_sys/frame_rate_table.h.
+
+# The main loop picks a 1- or 2-vblank frame mode from a saved setting. Set it to 0 (let the game
+# choose), and have the choice use the whole frame time (CPU work and the GPU wait) instead of the
+# CPU part only, so it drops to 30 fps when a frame takes longer than one vblank and goes back up
+# when it doesn't. Found by instruction pattern, so it holds across updates. The vsync pacing
+# leaves the game's swap interval alone. With the emulator's own 30 fps or dynamic FPS setting for
+# this game on, that setting's change comes first and this entry finds nothing and skips. Opt-in,
+# as the setting is: DUFOLIUM_FRAME_RATE_FRAME_TIME=1 turns the entry on (and lists it in Add-Ons).
+patch Dynamic FPS (frame-time mode)
+module main
+enable-env DUFOLIUM_FRAME_RATE_FRAME_TIME
+# ldr w8, [x19, #0x210] after cmp w9, w1 ; b.ne, before cbnz w8, with mov w8, #60.0f soon after
+find mode = B9421268; @-2 6B01013F; @-1 54000001/FF00001F; @1 35000008/FF00001F; @2..7 52A84E08
+# ldr xN, [x19, #0x128]: the CPU-only frame time
+find frame after mode 1..31 = F9409660/FFFFFFE0
+# mov w8, #0
+put mode 0 52800008
+# ldr xN, [x19, #0xe8]: the whole frame time, same register
+put frame 0 F9407660 keep 1F
+swap-interval free
+end

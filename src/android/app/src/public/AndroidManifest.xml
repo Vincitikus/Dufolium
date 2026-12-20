@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Dufolium contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Merged into -PDUFOLIUM_PUBLIC=1 release builds only: the in-app updater that installs APKs
+     is built for nightly builds alone, so public releases do not ask for the permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+</manifest>

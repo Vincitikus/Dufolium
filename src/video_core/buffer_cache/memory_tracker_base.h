@@ -1,0 +1,380 @@
+// SPDX-FileCopyrightText: 2026 Dufolium contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <deque>
+#include <limits>
+#include <type_traits>
+#include "common/container/unordered_set.h"
+#include <utility>
+
+#include <boost/container/small_vector.hpp>
+
+#include "common/alignment.h"
+#include "common/common_types.h"
+#include "video_core/buffer_cache/word_manager.h"
+
+namespace VideoCommon {
+
+template <typename DeviceTracker>
+class MemoryTrackerBase {
+    static constexpr size_t MAX_CPU_PAGE_BITS = 36; // device addresses (MaxwellDeviceTraits)
+    static constexpr size_t HIGHER_PAGE_BITS = 22;
+    static constexpr size_t HIGHER_PAGE_SIZE = 1ULL << HIGHER_PAGE_BITS;
+    static constexpr size_t HIGHER_PAGE_MASK = HIGHER_PAGE_SIZE - 1ULL;
+    static constexpr size_t NUM_HIGH_PAGES = 1ULL << (MAX_CPU_PAGE_BITS - HIGHER_PAGE_BITS);
+    static constexpr size_t MANAGER_POOL_SIZE = 32;
+    static constexpr size_t WORDS_STACK_NEEDED = HIGHER_PAGE_SIZE / BYTES_PER_WORD;
+    using Manager = WordManager<DeviceTracker, WORDS_STACK_NEEDED, HIGHER_PAGE_SIZE>;
+
+public:
+    MemoryTrackerBase(DeviceTracker& device_tracker_) : device_tracker{&device_tracker_} {}
+    ~MemoryTrackerBase() = default;
+
+    /// Returns the inclusive CPU modified range in a begin end pair
+    [[nodiscard]] std::pair<u64, u64> ModifiedCpuRegion(VAddr query_cpu_addr, u64 query_size) noexcept {
+        return IteratePairs<true>(query_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            return manager->ModifiedRegion(Type::CPU, offset, size);
+        });
+    }
+
+    /// Returns the inclusive GPU modified range in a begin end pair
+    [[nodiscard]] std::pair<u64, u64> ModifiedGpuRegion(VAddr query_cpu_addr, u64 query_size) noexcept {
+        return IteratePairs<false>(query_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            return manager->ModifiedRegion(Type::GPU, offset, size);
+        });
+    }
+
+    /// Returns true if a region has been modified from the CPU
+    [[nodiscard]] bool IsRegionCpuModified(VAddr query_cpu_addr, u64 query_size) noexcept {
+        return IteratePages<true>(query_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            return manager->IsRegionModified(Type::CPU, offset, size);
+        });
+    }
+
+    /// Returns true if a region has been modified from the GPU
+    [[nodiscard]] bool IsRegionGpuModified(VAddr query_cpu_addr, u64 query_size) noexcept {
+        return IteratePages<false>(query_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            return manager->IsRegionModified(Type::GPU, offset, size);
+        });
+    }
+
+    /// Returns true if a region has been marked as Preflushable
+    [[nodiscard]] bool IsRegionPreflushable(VAddr query_cpu_addr, u64 query_size) noexcept {
+        return IteratePages<false>(query_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            return manager->IsRegionModified(Type::Preflushable, offset, size);
+        });
+    }
+
+    /// Mark region as CPU modified, notifying the device_tracker about this change
+    void MarkRegionAsCpuModified(VAddr dirty_cpu_addr, u64 query_size) {
+        ForgetSynchronized(dirty_cpu_addr, query_size);
+        IteratePages<true>(dirty_cpu_addr, query_size, [this](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::CPU, true, manager->cpu_addr + offset, size);
+            sticky_regions.insert(u32(manager->cpu_addr >> HIGHER_PAGE_BITS));
+        });
+    }
+
+    /// Before the GPU runs commands the CPU may have written data for (a new command list, a
+    /// met semaphore acquire): sticky pages are CPU modified again.
+    template <typename Func>
+    void RedirtySticky(Func&& on_region) {
+        for (const u32 id : sticky_regions) {
+            if (top_tier[id]->RedirtySticky()) {
+                const VAddr cpu_addr = VAddr{id} << HIGHER_PAGE_BITS;
+                ForgetSynchronized(cpu_addr, HIGHER_PAGE_SIZE);
+                on_region(cpu_addr, HIGHER_PAGE_SIZE);
+            }
+        }
+    }
+
+    /// Once a frame. Every 120 frames a region's pages go back to protection-based tracking, so
+    /// pages the CPU stopped writing are not uploaded at every command list forever. Staggered
+    /// by region: dropping every region in the same frame cost two faults per page in a burst.
+    /// Returns the pages left unprotected (sticky) at the end of the frame.
+    u64 RollStickyFrame() noexcept {
+        ++sticky_frame;
+        u64 sticky_pages{};
+        boost::container::small_vector<u32, 16> idle;
+        for (const u32 id : sticky_regions) {
+            const bool drop = ((id + sticky_frame) % 120) == 0;
+            if (drop) {
+                ForgetSynchronized(VAddr{id} << HIGHER_PAGE_BITS, HIGHER_PAGE_SIZE);
+            }
+            if (top_tier[id] == nullptr || !top_tier[id]->RollStickyFrame(drop, sticky_pages)) {
+                idle.push_back(id);
+            }
+        }
+        for (const u32 id : idle) {
+            sticky_regions.erase(id);
+        }
+        return sticky_pages;
+    }
+
+    /// Unmark region as CPU modified, notifying the device_tracker about this change
+    void UnmarkRegionAsCpuModified(VAddr dirty_cpu_addr, u64 query_size) {
+        IteratePages<true>(dirty_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::CPU, false, manager->cpu_addr + offset, size);
+        });
+    }
+
+    /// Mark region as modified from the host GPU
+    void MarkRegionAsGpuModified(VAddr dirty_cpu_addr, u64 query_size) noexcept {
+        IteratePages<true>(dirty_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::GPU, true, manager->cpu_addr + offset, size);
+        });
+    }
+
+    /// Mark region as modified from the host GPU
+    void MarkRegionAsPreflushable(VAddr dirty_cpu_addr, u64 query_size) noexcept {
+        IteratePages<true>(dirty_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::Preflushable, true, manager->cpu_addr + offset, size);
+        });
+    }
+
+    /// Unmark region as modified from the host GPU
+    void UnmarkRegionAsGpuModified(VAddr dirty_cpu_addr, u64 query_size) noexcept {
+        IteratePages<true>(dirty_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::GPU, false, manager->cpu_addr + offset, size);
+        });
+    }
+
+    /// Unmark region as modified from the host GPU
+    void UnmarkRegionAsPreflushable(VAddr dirty_cpu_addr, u64 query_size) noexcept {
+        IteratePages<true>(dirty_cpu_addr, query_size, [](Manager* manager, u64 offset, size_t size) {
+            manager->ChangeRegionState(Type::Preflushable, false, manager->cpu_addr + offset, size);
+        });
+    }
+
+    /// Mark region as modified from the CPU
+    /// but don't mark it as modified until FlusHCachedWrites is called.
+    void CachedCpuWrite(VAddr dirty_cpu_addr, u64 query_size) {
+        ForgetSynchronized(dirty_cpu_addr, query_size);
+        IteratePages<true>(dirty_cpu_addr, query_size, [this](Manager* manager, u64 offset, size_t size) {
+            const VAddr cpu_address = manager->cpu_addr + offset;
+            manager->ChangeRegionState(Type::CachedCPU, true, cpu_address, size);
+            cached_pages.insert(u32(cpu_address >> HIGHER_PAGE_BITS));
+        });
+    }
+
+    /// Flushes cached CPU writes, and notify the device_tracker about the deltas
+    void FlushCachedWrites(VAddr query_cpu_addr, u64 query_size) noexcept {
+        synchronized_mask = 0;
+        IteratePages<false>(query_cpu_addr, query_size, [](Manager* manager, [[maybe_unused]] u64 offset, [[maybe_unused]] size_t size) {
+            manager->FlushCachedWrites();
+        });
+    }
+
+    void FlushCachedWrites() noexcept {
+        if (!cached_pages.empty()) {
+            synchronized_mask = 0;
+        }
+        for (auto id : cached_pages) {
+            top_tier[id]->FlushCachedWrites();
+        }
+        cached_pages.clear();
+    }
+
+    /// A range an upload scan just cleared (BufferCache::SynchronizeGeometryBuffer). Only a CPU
+    /// mark or a cached-write flush sets CPU or Untracked bits again, so until one reaches its
+    /// pages another scan would find and change nothing.
+    void WatchSynchronized(u32 slot, VAddr cpu_addr, u64 size) noexcept {
+        synchronized_ranges[slot] = {Common::AlignDown(cpu_addr, BYTES_PER_PAGE),
+                                     Common::AlignUp(cpu_addr + size, BYTES_PER_PAGE)};
+        synchronized_mask |= u64{1} << slot;
+    }
+
+    [[nodiscard]] bool IsSynchronized(u32 slot) const noexcept {
+        return ((synchronized_mask >> slot) & 1) != 0;
+    }
+
+    /// Call 'func' for each CPU modified range and unmark those pages as CPU modified
+    template <typename Func>
+    void ForEachUploadRange(VAddr query_cpu_range, u64 query_size, Func&& func) {
+        IteratePages<true>(query_cpu_range, query_size, [&func](Manager* manager, u64 offset, size_t size) {
+            manager->ForEachModifiedRange(Type::CPU, true, manager->cpu_addr + offset, size, func);
+        });
+    }
+
+    /// Call 'func' for each range marked as Preflushable
+    template <typename Func>
+    void ForEachPreflushableRange(VAddr query_cpu_range, u64 query_size, Func&& func) {
+        IteratePages<false>(query_cpu_range, query_size, [&func](Manager* manager, u64 offset, size_t size) {
+            manager->ForEachModifiedRange(Type::Preflushable, false, manager->cpu_addr + offset, size, func);
+        });
+    }
+
+    /// Call 'func' for each GPU modified range and unmark those pages as GPU modified
+    template <typename Func>
+    void ForEachDownloadRange(VAddr query_cpu_range, u64 query_size, bool clear, Func&& func) {
+        IteratePages<false>(query_cpu_range, query_size, [&func, clear](Manager* manager, u64 offset, size_t size) {
+            manager->ForEachModifiedRange(Type::GPU, clear, manager->cpu_addr + offset, size, func);
+        });
+    }
+
+    template <typename Func>
+    void ForEachDownloadRangeAndClear(VAddr query_cpu_range, u64 query_size, Func&& func) {
+        IteratePages<false>(query_cpu_range, query_size, [&func](Manager* manager, u64 offset, size_t size) {
+            manager->ForEachModifiedRange(Type::GPU, true, manager->cpu_addr + offset, size, func);
+        });
+    }
+
+    /// ForEachUploadRange without the clean words (word_manager.h) at either end of each manager's
+    /// part of the range: they have nothing to find or change. A per-word form of PR #161's skip.
+    template <typename Func>
+    void ForEachDirtyUploadRange(VAddr query_cpu_range, u64 query_size, Func&& func) {
+        IteratePages<true>(query_cpu_range, query_size, [&func](Manager* manager, u64 offset, size_t size) {
+            const u64 dirty =
+                manager->DirtyWords(offset / BYTES_PER_WORD, (offset + size - 1) / BYTES_PER_WORD);
+            if (dirty == 0) {
+                return;
+            }
+            const u64 begin = (std::max<u64>)(offset, std::countr_zero(dirty) * BYTES_PER_WORD);
+            const u64 end =
+                (std::min<u64>)(offset + size, (64 - std::countl_zero(dirty)) * BYTES_PER_WORD);
+            manager->ForEachModifiedRange(Type::CPU, true, manager->cpu_addr + begin,
+                                          static_cast<s64>(end - begin), func);
+        });
+    }
+    /// Verify mode: true when the clean words of the managers over a range match a recount.
+    [[nodiscard]] bool CleanWordsHold(VAddr query_cpu_addr, u64 query_size) const noexcept {
+        const size_t first = query_cpu_addr >> HIGHER_PAGE_BITS;
+        const size_t last = (query_cpu_addr + (std::max<u64>)(query_size, 1) - 1) >> HIGHER_PAGE_BITS;
+        for (size_t page_index = first; page_index <= last; ++page_index) {
+            if (top_tier[page_index] && !top_tier[page_index]->CleanWordsHold()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+private:
+    /// The tracker marks whole pages: a write next to a range on one of its pages reaches it.
+    void ForgetSynchronized(VAddr cpu_addr, u64 size) noexcept {
+        const VAddr write_begin = Common::AlignDown(cpu_addr, BYTES_PER_PAGE);
+        const VAddr write_end = Common::AlignUp(cpu_addr + size, BYTES_PER_PAGE);
+        for (u64 mask = synchronized_mask; mask != 0; mask &= mask - 1) {
+            const u32 slot = static_cast<u32>(std::countr_zero(mask));
+            const auto [begin, end] = synchronized_ranges[slot];
+            if (write_begin < end && begin < write_end) {
+                synchronized_mask &= ~(u64{1} << slot);
+            }
+        }
+    }
+
+    template <bool create_region_on_fail, typename Func>
+    bool IteratePages(VAddr cpu_address, size_t size, Func&& func) {
+        using FuncReturn = typename std::invoke_result<Func, Manager*, u64, size_t>::type;
+        static constexpr bool BOOL_BREAK = std::is_same_v<FuncReturn, bool>;
+        std::size_t remaining_size{size};
+        std::size_t page_index{cpu_address >> HIGHER_PAGE_BITS};
+        u64 page_offset{cpu_address & HIGHER_PAGE_MASK};
+        while (remaining_size > 0) {
+            const std::size_t copy_amount{
+                std::min<std::size_t>(HIGHER_PAGE_SIZE - page_offset, remaining_size)};
+            auto* manager{top_tier[page_index]};
+            if (manager) {
+                if constexpr (BOOL_BREAK) {
+                    if (func(manager, page_offset, copy_amount)) {
+                        return true;
+                    }
+                } else {
+                    func(manager, page_offset, copy_amount);
+                }
+            } else if constexpr (create_region_on_fail) {
+                CreateRegion(page_index);
+                manager = top_tier[page_index];
+                if constexpr (BOOL_BREAK) {
+                    if (func(manager, page_offset, copy_amount)) {
+                        return true;
+                    }
+                } else {
+                    func(manager, page_offset, copy_amount);
+                }
+            }
+            page_index++;
+            page_offset = 0;
+            remaining_size -= copy_amount;
+        }
+        return false;
+    }
+
+    template <bool create_region_on_fail, typename Func>
+    std::pair<u64, u64> IteratePairs(VAddr cpu_address, size_t size, Func&& func) {
+        std::size_t remaining_size{size};
+        std::size_t page_index{cpu_address >> HIGHER_PAGE_BITS};
+        u64 page_offset{cpu_address & HIGHER_PAGE_MASK};
+        u64 begin = (std::numeric_limits<u64>::max)();
+        u64 end = 0;
+        while (remaining_size > 0) {
+            const std::size_t copy_amount{
+                std::min<std::size_t>(HIGHER_PAGE_SIZE - page_offset, remaining_size)};
+            auto* manager{top_tier[page_index]};
+            const auto execute = [&] {
+                auto [new_begin, new_end] = func(manager, page_offset, copy_amount);
+                if (new_begin != 0 || new_end != 0) {
+                    const u64 base_address = page_index << HIGHER_PAGE_BITS;
+                    begin = (std::min)(new_begin + base_address, begin);
+                    end = (std::max)(new_end + base_address, end);
+                }
+            };
+            if (manager) {
+                execute();
+            } else if constexpr (create_region_on_fail) {
+                CreateRegion(page_index);
+                manager = top_tier[page_index];
+                execute();
+            }
+            page_index++;
+            page_offset = 0;
+            remaining_size -= copy_amount;
+        }
+        if (begin < end) {
+            return std::make_pair(begin, end);
+        } else {
+            return std::make_pair(0ULL, 0ULL);
+        }
+    }
+
+    void CreateRegion(std::size_t page_index) {
+        const VAddr base_cpu_addr = page_index << HIGHER_PAGE_BITS;
+        top_tier[page_index] = GetNewManager(base_cpu_addr);
+    }
+
+    Manager* GetNewManager(VAddr base_cpu_address) {
+        if (free_managers.empty()) {
+            manager_pool.emplace_back();
+            auto& last_pool = manager_pool.back();
+            for (size_t i = 0; i < MANAGER_POOL_SIZE; i++) {
+                new (&last_pool[i]) Manager(0, *device_tracker);
+                free_managers.push_back(&last_pool[i]);
+            }
+        }
+        Manager* new_manager = free_managers.front();
+        new_manager->cpu_addr = base_cpu_address;
+        free_managers.pop_front();
+        return new_manager;
+    }
+
+    std::array<Manager*, NUM_HIGH_PAGES> top_tier{};
+    std::deque<std::array<Manager, MANAGER_POOL_SIZE>> manager_pool;
+    std::deque<Manager*> free_managers;
+    ::Common::unordered_set<u32> cached_pages;
+    ::Common::unordered_set<u32> sticky_regions;
+    u64 sticky_frame = 0;
+    std::array<std::pair<VAddr, VAddr>, 64> synchronized_ranges{};
+    u64 synchronized_mask{};
+    DeviceTracker* device_tracker = nullptr;
+};
+
+} // namespace VideoCommon

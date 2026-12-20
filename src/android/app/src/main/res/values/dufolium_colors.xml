@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Dufolium contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+
+    <!-- Blue Theme Colors -->
+    <color name="dufolium_primary_blue">#154FE2</color>
+    <color name="dufolium_primaryContainer_blue">#DCE1FF</color>
+    <color name="dufolium_onPrimaryContainer_blue">#001551</color>
+    <color name="dufolium_secondary_blue">#595D72</color>
+    <color name="dufolium_secondaryContainer_blue">#DEE1F9</color>
+    <color name="dufolium_onSecondaryContainer_blue">#161B2C</color>
+    <color name="dufolium_tertiary_blue">#75546F</color>
+    <color name="dufolium_tertiaryContainer_blue">#FFD7F5</color>
+    <color name="dufolium_onTertiaryContainer_blue">#2C1229</color>
+    <color name="dufolium_background_blue">#FEFBFF</color>
+    <color name="dufolium_onBackground_blue">#1B1B1F</color>
+    <color name="dufolium_surface_blue">#FEFBFF</color>
+    <color name="dufolium_onSurface_blue">#1B1B1F</color>
+    <color name="dufolium_surfaceVariant_blue">#E2E1EC</color>
+    <color name="dufolium_onSurfaceVariant_blue">#45464F</color>
+    <color name="dufolium_outline_blue">#767680</color>
+    <color name="dufolium_inverseOnSurface_blue">#F2F0F4</color>
+    <color name="dufolium_inverseSurface_blue">#303034</color>
+    <color name="dufolium_inversePrimary_blue">#B7C4FF</color>
+    <color name="dufolium_surfaceTint_blue">#154FE2</color>
+
+    <!-- Red Theme Colors -->
+    <color name="dufolium_primary_red">#E21515</color>
+    <color name="dufolium_primaryContainer_red">#FFDCDC</color>
+    <color name="dufolium_onPrimaryContainer_red">#510000</color>
+    <color name="dufolium_secondary_red">#725959</color>
+    <color name="dufolium_secondaryContainer_red">#F9DEDE</color>
+    <color name="dufolium_onSecondaryContainer_red">#2C1616</color>
+    <color name="dufolium_tertiary_red">#755454</color>
+    <color name="dufolium_tertiaryContainer_red">#FFD7D7</color>
+    <color name="dufolium_onTertiaryContainer_red">#2C1212</color>
+    <color name="dufolium_background_red">#FFFBFB</color>
+    <color name="dufolium_onBackground_red">#1F1B1B</color>
+    <color name="dufolium_surface_red">#FFFBFB</color>
+    <color name="dufolium_onSurface_red">#1F1B1B</color>
+    <color name="dufolium_surfaceVariant_red">#ECE1E1</color>
+    <color name="dufolium_onSurfaceVariant_red">#4F4545</color>
+    <color name="dufolium_outline_red">#807676</color>
+    <color name="dufolium_inverseOnSurface_red">#F4F0F0</color>
+    <color name="dufolium_inverseSurface_red">#343030</color>
+    <color name="dufolium_inversePrimary_red">#FFB7B7</color>
+    <color name="dufolium_surfaceTint_red">#E21515</color>
+
+    <!-- Green Theme Colors -->
+    <color name="dufolium_primary_green">#1FAA59</color>
+    <color name="dufolium_primaryContainer_green">#C6F6D5</color>
+    <color name="dufolium_onPrimaryContainer_green">#012D12</color>
+    <color name="dufolium_secondary_green">#4D8066</color>
+    <color name="dufolium_secondaryContainer_green">#D4EDE1</color>
+    <color name="dufolium_onSecondaryContainer_green">#1A3328</color>
+    <color name="dufolium_tertiary_green">#3D7267</color>
+    <color name="dufolium_tertiaryContainer_green">#BCECE0</color>
+    <color name="dufolium_onTertiaryContainer_green">#1C4039</color>
+    <color name="dufolium_background_green">#FBFFFC</color>
+    <color name="dufolium_onBackground_green">#1B1F1B</color>
+    <color name="dufolium_surface_green">#FBFFFC</color>
+    <color name="dufolium_onSurface_green">#1B1F1B</color>
+    <color name="dufolium_surfaceVariant_green">#E1ECE1</color>
+    <color name="dufolium_onSurfaceVariant_green">#454F46</color>
+    <color name="dufolium_outline_green">#768077</color>
+    <color name="dufolium_inverseOnSurface_green">#F0F4F0</color>
+    <color name="dufolium_inverseSurface_green">#303430</color>
+    <color name="dufolium_inversePrimary_green">#B7FFB8</color>
+    <color name="dufolium_surfaceTint_green">#1FAA59</color>
+
+    <!-- Cyan Theme Colors -->
+    <color name="dufolium_primary_cyan">#15E2D1</color>
+    <color name="dufolium_primaryContainer_cyan">#DCFFFE</color>
+    <color name="dufolium_onPrimaryContainer_cyan">#005148</color>
+    <color name="dufolium_secondary_cyan">#595D72</color>
+    <color name="dufolium_secondaryContainer_cyan">#DEF8F9</color>
+    <color name="dufolium_onSecondaryContainer_cyan">#162C2C</color>
+    <color name="dufolium_tertiary_cyan">#75546F</color>
+    <color name="dufolium_tertiaryContainer_cyan">#D7FCFF</color>
+    <color name="dufolium_onTertiaryContainer_cyan">#122C2C</color>
+    <color name="dufolium_background_cyan">#FBFFFF</color>
+    <color name="dufolium_onBackground_cyan">#1B1F1F</color>
+    <color name="dufolium_surface_cyan">#FBFFFF</color>
+    <color name="dufolium_onSurface_cyan">#1B1F1F</color>
+    <color name="dufolium_surfaceVariant_cyan">#E1ECEB</color>
+    <color name="dufolium_onSurfaceVariant_cyan">#454F4F</color>
+    <color name="dufolium_outline_cyan">#76807F</color>
+    <color name="dufolium_inverseOnSurface_cyan">#F0F4F4</color>
+    <color name="dufolium_inverseSurface_cyan">#303434</color>
+    <color name="dufolium_inversePrimary_cyan">#B7FFF7</color>
+    <color name="dufolium_surfaceTint_cyan">#15E2C3</color>
+
+    <!-- Lime Theme Colors -->
+    <color name="dufolium_primary_lime">#5DE215</color>
+    <color name="dufolium_primaryContainer_lime">#E9FFDC</color>
+    <color name="dufolium_onPrimaryContainer_lime">#185100</color>
+    <color name="dufolium_secondary_lime">#595D72</color>
+    <color name="dufolium_secondaryContainer_lime">#E9F9DE</color>
+    <color name="dufolium_onSecondaryContainer_lime">#1F2C16</color>
+    <color name="dufolium_tertiary_lime">#547564</color>
+    <color name="dufolium_tertiaryContainer_lime">#D7FFEA</color>
+    <color name="dufolium_onTertiaryContainer_lime">#122C20</color>
+    <color name="dufolium_background_lime">#FBFFFB</color>
+    <color name="dufolium_onBackground_lime">#1C1F1B</color>
+    <color name="dufolium_surface_lime">#FBFFFB</color>
+    <color name="dufolium_onSurface_lime">#1B1F1B</color>
+    <color name="dufolium_surfaceVariant_lime">#E2ECE1</color>
+    <color name="dufolium_onSurfaceVariant_lime">#464F45</color>
+    <color name="dufolium_outline_lime">#778076</color>
+    <color name="dufolium_inverseOnSurface_lime">#F0F4F0</color>
+    <color name="dufolium_inverseSurface_lime">#313430</color>
+    <color name="dufolium_inversePrimary_lime">#BCFFB7</color>
+    <color name="dufolium_surfaceTint_lime">#41E215</color>
+
+    <!-- Yellow Theme Colors -->
+    <color name="dufolium_primary_yellow">#CDE2C015</color>
+    <color name="dufolium_primaryContainer_yellow">#FEFFDC</color>
+    <color name="dufolium_onPrimaryContainer_yellow">#4C5100</color>
+    <color name="dufolium_secondary_yellow">#717259</color>
+    <color name="dufolium_secondaryContainer_yellow">#F8F9DE</color>
+    <color name="dufolium_onSecondaryContainer_yellow">#2C2C16</color>
+    <color name="dufolium_tertiary_yellow">#757254</color>
+    <color name="dufolium_tertiaryContainer_yellow">#FFFDD7</color>
+    <color name="dufolium_onTertiaryContainer_yellow">#2C2B12</color>
+    <color name="dufolium_background_yellow">#FFFFFB</color>
+    <color name="dufolium_onBackground_yellow">#1F1F1B</color>
+    <color name="dufolium_surface_yellow">#FFFFFB</color>
+    <color name="dufolium_onSurface_yellow">#1F1F1B</color>
+    <color name="dufolium_surfaceVariant_yellow">#ECEBE1</color>
+    <color name="dufolium_onSurfaceVariant_yellow">#4E4F45</color>
+    <color name="dufolium_outline_yellow">#7F8076</color>
+    <color name="dufolium_inverseOnSurface_yellow">#F4F4F0</color>
+    <color name="dufolium_inverseSurface_yellow">#343430</color>
+    <color name="dufolium_inversePrimary_yellow">#FFFEB7</color>
+    <color name="dufolium_surfaceTint_yellow">#E2CE15</color>
+
+    <!-- Orange Theme Colors -->
+    <color name="dufolium_primary_orange">#E26E15</color>
+    <color name="dufolium_primaryContainer_orange">#FFECDC</color>
+    <color name="dufolium_onPrimaryContainer_orange">#512600</color>
+    <color name="dufolium_secondary_orange">#726759</color>
+    <color name="dufolium_secondaryContainer_orange">#F9EADE</color>
+    <color name="dufolium_onSecondaryContainer_orange">#2C1E16</color>
+    <color name="dufolium_tertiary_orange">#756354</color>
+    <color name="dufolium_tertiaryContainer_orange">#FFF0D7</color>
+    <color name="dufolium_onTertiaryContainer_orange">#2C2012</color>
+    <color name="dufolium_background_orange">#FFFDFB</color>
+    <color name="dufolium_onBackground_orange">#1F1D1B</color>
+    <color name="dufolium_surface_orange">#FFFDFB</color>
+    <color name="dufolium_onSurface_orange">#1F1D1B</color>
+    <color name="dufolium_surfaceVariant_orange">#ECE6E1</color>
+    <color name="dufolium_onSurfaceVariant_orange">#4F4A45</color>
+    <color name="dufolium_outline_orange">#807B76</color>
+    <color name="dufolium_inverseOnSurface_orange">#F4F2F0</color>
+    <color name="dufolium_inverseSurface_orange">#343230</color>
+    <color name="dufolium_inversePrimary_orange">#FFD9B7</color>
+    <color name="dufolium_surfaceTint_orange">#E27F15</color>
+
+    <!-- Violet Theme Colors -->
+    <color name="dufolium_primary_violet">#DB15E2</color>
+    <color name="dufolium_primaryContainer_violet">#FDDCFF</color>
+    <color name="dufolium_onPrimaryContainer_violet">#4E0051</color>
+    <color name="dufolium_secondary_violet">#6B5972</color>
+    <color name="dufolium_secondaryContainer_violet">#F6DEF9</color>
+    <color name="dufolium_onSecondaryContainer_violet">#26162C</color>
+    <color name="dufolium_tertiary_violet">#6E5475</color>
+    <color name="dufolium_tertiaryContainer_violet">#F6D7FF</color>
+    <color name="dufolium_onTertiaryContainer_violet">#29122C</color>
+    <color name="dufolium_background_violet">#FEFBFF</color>
+    <color name="dufolium_onBackground_violet">#1E1B1F</color>
+    <color name="dufolium_surface_violet">#FEFBFF</color>
+    <color name="dufolium_onSurface_violet">#1D1B1F</color>
+    <color name="dufolium_surfaceVariant_violet">#E7E1EC</color>
+    <color name="dufolium_onSurfaceVariant_violet">#4B454F</color>
+    <color name="dufolium_outline_violet">#7A7680</color>
+    <color name="dufolium_inverseOnSurface_violet">#F2F0F4</color>
+    <color name="dufolium_inverseSurface_violet">#323034</color>
+    <color name="dufolium_inversePrimary_violet">#E3B7FF</color>
+    <color name="dufolium_surfaceTint_violet">#8215E2</color>
+
+    <!-- Pink Theme Colors -->
+    <color name="dufolium_primary_pink">#E21556</color>
+    <color name="dufolium_primaryContainer_pink">#FF73A4</color>
+    <color name="dufolium_onPrimaryContainer_pink">#510023</color>
+    <color name="dufolium_secondary_pink">#725962</color>
+    <color name="dufolium_secondaryContainer_pink">#F9DEE9</color>
+    <color name="dufolium_onSecondaryContainer_pink">#2C1620</color>
+    <color name="dufolium_tertiary_pink">#755463</color>
+    <color name="dufolium_tertiaryContainer_pink">#FFD7E7</color>
+    <color name="dufolium_onTertiaryContainer_pink">#2C121A</color>
+    <color name="dufolium_background_pink">#FF9CB5</color>
+    <color name="dufolium_onBackground_pink">#1F1B1C</color>
+    <color name="dufolium_surface_pink">#FFFBFC</color>
+    <color name="dufolium_onSurface_pink">#1F1B1C</color>
+    <color name="dufolium_surfaceVariant_pink">#ECE1E4</color>
+    <color name="dufolium_onSurfaceVariant_pink">#4F4547</color>
+    <color name="dufolium_outline_pink">#807679</color>
+    <color name="dufolium_inverseOnSurface_pink">#F4F0F1</color>
+    <color name="dufolium_inverseSurface_pink">#343031</color>
+    <color name="dufolium_inversePrimary_pink">#FFB7D0</color>
+    <color name="dufolium_surfaceTint_pink">#E21545</color>
+
+    <!-- Gray Theme Colors -->
+    <color name="dufolium_primary_gray">#9E9E9E</color>
+    <color name="dufolium_primaryContainer_gray">#F5F5F5</color>
+    <color name="dufolium_onPrimaryContainer_gray">#1E1E1E</color>
+    <color name="dufolium_secondary_gray">#BDBDBD</color>
+    <color name="dufolium_secondaryContainer_gray">#E0E0E0</color>
+    <color name="dufolium_onSecondaryContainer_gray">#424242</color>
+    <color name="dufolium_tertiary_gray">#757575</color>
+    <color name="dufolium_tertiaryContainer_gray">#BDBDBD</color>
+    <color name="dufolium_onTertiaryContainer_gray">#1E1E1E</color>
+    <color name="dufolium_background_gray">#FAFAFA</color>
+    <color name="dufolium_onBackground_gray">#1E1E1E</color>
+    <color name="dufolium_surface_gray">#FAFAFA</color>
+    <color name="dufolium_onSurface_gray">#1E1E1E</color>
+    <color name="dufolium_surfaceVariant_gray">#E0E0E0</color>
+    <color name="dufolium_onSurfaceVariant_gray">#424242</color>
+    <color name="dufolium_outline_gray">#424242</color>
+    <color name="dufolium_inverseOnSurface_gray">#FAFAFA</color>
+    <color name="dufolium_inverseSurface_gray">#1E1E1E</color>
+    <color name="dufolium_inversePrimary_gray">#BDBDBD</color>
+    <color name="dufolium_surfaceTint_gray">#9E9E9E</color>
+
+    <!-- Dufolium theme colors -->
+
+    <!-- Synthwave/Vaporwave Primary Colors -->
+    <color name="dufolium_primary">#078E08</color> <!-- Leaf green -->
+    <color name="dufolium_primary_variant">#046F09</color> <!-- Deep leaf green -->
+    <color name="dufolium_secondary">#008C8C</color> <!-- Teal -->
+    <color name="dufolium_secondary_variant">#016F4E</color> <!-- Deep teal -->
+
+    <!-- Background Colors - White -->
+    <color name="dufolium_background">#FFFFFF</color> <!-- Pure black background -->
+    <color name="dufolium_surface">#FFFFFF</color> <!-- Card surface -->
+    <color name="dufolium_surface_variant">#D4E0D5</color> <!-- Elevated surface, green tint -->
+
+    <!-- Text Colors - High contrast for readability -->
+    <color name="dufolium_on_background">#000000</color> <!-- Pure black text -->
+    <color name="dufolium_on_surface">#000000</color> <!-- Pure black text -->
+    <color name="dufolium_on_primary">#FFFFFF</color> <!-- White on neon -->
+    <color name="dufolium_on_secondary">#FFFFFF</color> <!-- White on teal -->
+
+    <!-- Synthwave Accent Colors -->
+    <color name="dufolium_accent_purple">#016F4E</color> <!-- Deep teal -->
+    <color name="dufolium_accent_blue">#01502F</color> <!-- Forest teal -->
+    <color name="dufolium_accent_orange">#FF8000</color> <!-- Neon orange -->
+
+    <!-- Neon Glow Effects -->
+    <color name="dufolium_glow_pink">#800CCF09</color> <!-- Green glow -->
+    <color name="dufolium_glow_cyan">#8003F1E0</color> <!-- Cyan glow -->
+    <color name="dufolium_glow_orange">#80FF8000</color> <!-- Orange glow -->
+
+    <!-- Neon Border Colors -->
+    <color name="dufolium_border">#758077</color> <!-- Subtle border -->
+    <color name="dufolium_border_light">#8C998E</color> <!-- Lighter border -->
+    <color name="dufolium_border_gradient_start">#078E08</color> <!-- Leaf green -->
+    <color name="dufolium_border_gradient_end">#8FF204</color> <!-- Lime -->
+
+    <!-- Synthwave Status Colors -->
+    <color name="dufolium_error">#FF0040</color> <!-- Neon red -->
+    <color name="dufolium_success">#00FF80</color> <!-- Neon green -->
+    <color name="dufolium_warning">#FFFF00</color> <!-- Neon yellow -->
+    <color name="dufolium_info">#0080FF</color> <!-- Electric blue -->
+
+    <!-- Overlay Colors -->
+    <color name="dufolium_overlay">#CCFFFFFF</color>
+
+    <!-- Neon Button Colors -->
+    <color name="dufolium_button_primary_bg">#078E08</color> <!-- Leaf green -->
+    <color name="dufolium_button_secondary_bg">#00000000</color> <!-- Transparent -->
+    <color name="dufolium_button_secondary_border">#008C8C</color> <!-- Teal -->
+
+    <!-- Synthwave Card Colors -->
+    <color name="dufolium_card_background">#EEF5EF</color> <!-- Almost white, green tint -->
+    <color name="dufolium_card_background_elevated">#D7E5D9</color> <!-- Elevated, green tint -->
+
+    <!-- Transparent versions for gradients -->
+    <color name="dufolium_transparent">#00000000</color>
+    <color name="dufolium_primary_transparent">#050CCF09</color>
+    <color name="dufolium_secondary_transparent">#0503F1E0</color>
+
+    <!-- Common Colors Across All Themes -->
+    <color name="dufolium_outlineVariant">#C6C5D0</color>
+    <color name="dufolium_classic_error">#BA1A1A</color>
+    <color name="dufolium_errorContainer">#FFDAD6</color>
+    <color name="dufolium_onError">#FFFFFF</color>
+    <color name="dufolium_onErrorContainer">#410002</color>
+    <color name="dufolium_shadow">#000000</color>
+    <color name="dufolium_scrim">#000000</color>
+    <color name="dufolium_transparent_black">#80000000</color>
+
+    <!-- Values used in dark mode but here are just white / black values-->
+    <color name="dufolium_onPrimary_blue">#FFFFFF</color>
+    <color name="dufolium_onSecondary_blue">#FFFFFF</color>
+    <color name="dufolium_onTertiary_blue">#FFFFFF</color>
+    <color name="dufolium_onPrimary_red">#FFFFFF</color>
+    <color name="dufolium_onSecondary_red">#FFFFFF</color>
+    <color name="dufolium_onTertiary_red">#FFFFFF</color>
+    <color name="dufolium_onPrimary_green">#FFFFFF</color>
+    <color name="dufolium_onSecondary_green">#FFFFFF</color>
+    <color name="dufolium_onTertiary_green">#FFFFFF</color>
+    <color name="dufolium_onPrimary_cyan">#FFFFFF</color>
+    <color name="dufolium_onSecondary_cyan">#FFFFFF</color>
+    <color name="dufolium_onTertiary_cyan">#FFFFFF</color>
+    <color name="dufolium_onPrimary_lime">#FFFFFF</color>
+    <color name="dufolium_onSecondary_lime">#FFFFFF</color>
+    <color name="dufolium_onTertiary_lime">#FFFFFF</color>
+    <color name="dufolium_onPrimary_yellow">#FFFFFF</color>
+    <color name="dufolium_onSecondary_yellow">#FFFFFF</color>
+    <color name="dufolium_onTertiary_yellow">#FFFFFF</color>
+    <color name="dufolium_onPrimary_orange">#FFFFFF</color>
+    <color name="dufolium_onSecondary_orange">#FFFFFF</color>
+    <color name="dufolium_onTertiary_orange">#FFFFFF</color>
+    <color name="dufolium_onPrimary_violet">#FFFFFF</color>
+    <color name="dufolium_onSecondary_violet">#FFFFFF</color>
+    <color name="dufolium_onTertiary_violet">#FFFFFF</color>
+    <color name="dufolium_onPrimary_pink">#FFFFFF</color>
+    <color name="dufolium_onSecondary_pink">#FFFFFF</color>
+    <color name="dufolium_onTertiary_pink">#FFFFFF</color>
+    <color name="dufolium_onPrimary_gray">#FFFFFF</color>
+    <color name="dufolium_onSecondary_gray">#FFFFFF</color>
+    <color name="dufolium_onTertiary_gray">#FFFFFF</color>
+
+</resources>

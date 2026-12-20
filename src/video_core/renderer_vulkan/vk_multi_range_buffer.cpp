@@ -1,0 +1,443 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <algorithm>
+#include <cstdlib>
+#include <mutex>
+#include <utility>
+
+#include "common/switch_use.h"
+#include "common/logging.h"
+#include "video_core/renderer_vulkan/vk_multi_range_buffer.h"
+#include "video_core/renderer_vulkan/vk_scheduler.h"
+#include "video_core/vulkan_common/vulkan_device.h"
+
+namespace Vulkan {
+
+MultiRangeBufferCache::MultiRangeBufferCache(const Device& device) {
+    // DUFOLIUM_TEST_MULTI_RANGE_RETIRE_FRAMES=N (a test, default off, restart; N from 1 to
+    // 36000): an entry no draw asked for in more than N frames is retired, so the gathered copy
+    // it holds is given back. Without it an entry stays until its key is asked for with another
+    // layout or one of its source buffers is deleted.
+    {
+        const char* const value = std::getenv("DUFOLIUM_TEST_MULTI_RANGE_RETIRE_FRAMES");
+        const long frames = value != nullptr ? std::strtol(value, nullptr, 10) : 0;
+        if (frames >= 1 && frames <= 36000) {
+            idle_retire_frames = static_cast<u64>(frames);
+        }
+        if (idle_retire_frames != 0) {
+            Common::SwitchUse::Arm(Common::SwitchUse::Id::MultiRangeRetireFrames);
+            LOG_INFO(Render_Vulkan,
+                     "Multi-range buffers retire after {} unused frames "
+                     "(DUFOLIUM_TEST_MULTI_RANGE_RETIRE_FRAMES, a test)",
+                     idle_retire_frames);
+        } else {
+            LOG_INFO(Render_Vulkan, "Multi-range buffers retire when unused: off "
+                                    "(DUFOLIUM_TEST_MULTI_RANGE_RETIRE_FRAMES, a test)");
+        }
+    }
+    sparse_usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+                   VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    if (device.IsBufferDeviceAddressSupported()) {
+        sparse_usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+    }
+    if (!device.IsSparseBindingSupported()) {
+        return;
+    }
+    u32 memory_type_bits = 0;
+    const VkDeviceSize queried = QueryBlockSize(device, memory_type_bits);
+    if (queried == 0 || memory_type_bits == 0) {
+        return;
+    }
+    block_size = queried;
+    sparse_memory_type_bits = memory_type_bits;
+    use_sparse = true;
+}
+
+VkDeviceSize MultiRangeBufferCache::QueryBlockSize(const Device& device,
+                                                   u32& memory_type_bits) const {
+    const VkDevice logical = *device.GetLogical();
+    const auto& dld = device.GetDispatchLoader();
+    const VkBufferCreateInfo probe_ci{
+        .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = VK_BUFFER_CREATE_SPARSE_BINDING_BIT | VK_BUFFER_CREATE_SPARSE_ALIASED_BIT,
+        .size = DEFAULT_BLOCK_SIZE,
+        .usage = sparse_usage,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .queueFamilyIndexCount = 0,
+        .pQueueFamilyIndices = nullptr,
+    };
+    VkBuffer probe{};
+    if (dld.vkCreateBuffer(logical, &probe_ci, nullptr, &probe) != VK_SUCCESS) {
+        return 0;
+    }
+    const SparseBuffer owned{probe, logical, dld};
+    const VkBufferMemoryRequirementsInfo2 reqs_info{
+        .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
+        .pNext = nullptr,
+        .buffer = probe,
+    };
+    VkMemoryRequirements2 reqs2{
+        .sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2,
+        .pNext = nullptr,
+        .memoryRequirements = {},
+    };
+    dld.vkGetBufferMemoryRequirements2(logical, &reqs_info, &reqs2);
+    memory_type_bits = reqs2.memoryRequirements.memoryTypeBits;
+    return reqs2.memoryRequirements.alignment;
+}
+
+u64 MultiRangeBufferCache::HashSources(std::span<const MultiRangeSource> sources) const {
+    u64 hash = 0xcbf29ce484222325ULL;
+    const auto mix = [&hash](u64 value) {
+        hash ^= value;
+        hash *= 0x100000001b3ULL;
+    };
+    for (const MultiRangeSource& source : sources) {
+        mix(u64(source.handle));
+        mix(u64(source.offset));
+        mix(u64(source.size));
+    }
+    return hash;
+}
+
+u64 MultiRangeBufferCache::HashContent(std::span<const MultiRangeSource> sources) const {
+    u64 hash = 0xcbf29ce484222325ULL;
+    for (const MultiRangeSource& source : sources) {
+        hash ^= source.write_tick;
+        hash *= 0x100000001b3ULL;
+    }
+    return hash;
+}
+
+bool MultiRangeBufferCache::CanBindSparse(std::span<const MultiRangeSource> sources) const {
+    return use_sparse &&
+           std::none_of(sources.begin(), sources.end(),
+                        [block = block_size, bits = sparse_memory_type_bits](auto const& e) {
+                            const VkDeviceSize memory_offset = e.memory_offset + e.offset;
+                            return e.memory == VK_NULL_HANDLE || e.memory_type >= 32 ||
+                                   ((bits >> e.memory_type) & 1) == 0 ||
+                                   (memory_offset % block) != 0 || (e.size % block) != 0;
+                        });
+}
+
+SparseBuffer MultiRangeBufferCache::CreateSparse(const Device& device, Scheduler& scheduler,
+                                                 std::span<const MultiRangeSource> sources,
+                                                 VkDeviceSize total) {
+    const VkDevice logical = *device.GetLogical();
+    const auto& dld = device.GetDispatchLoader();
+    const VkBufferCreateInfo buffer_ci{
+        .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = VK_BUFFER_CREATE_SPARSE_BINDING_BIT | VK_BUFFER_CREATE_SPARSE_ALIASED_BIT,
+        .size = total,
+        .usage = sparse_usage,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .queueFamilyIndexCount = 0,
+        .pQueueFamilyIndices = nullptr,
+    };
+    VkBuffer raw{};
+    if (dld.vkCreateBuffer(logical, &buffer_ci, nullptr, &raw) != VK_SUCCESS) {
+        return SparseBuffer{};
+    }
+    SparseBuffer handle{raw, logical, dld};
+    std::vector<VkSparseMemoryBind> binds;
+    binds.reserve(sources.size());
+    VkDeviceSize resource_offset = 0;
+    for (const MultiRangeSource& source : sources) {
+        binds.push_back(VkSparseMemoryBind{
+            .resourceOffset = resource_offset,
+            .size = source.size,
+            .memory = source.memory,
+            .memoryOffset = source.memory_offset + source.offset,
+            .flags = 0,
+        });
+        resource_offset += source.size;
+    }
+    const VkSparseBufferMemoryBindInfo buffer_bind{
+        .buffer = raw,
+        .bindCount = static_cast<u32>(binds.size()),
+        .pBinds = binds.data(),
+    };
+    const VkBindSparseInfo bind_info{
+        .sType = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO,
+        .pNext = nullptr,
+        .waitSemaphoreCount = 0,
+        .pWaitSemaphores = nullptr,
+        .bufferBindCount = 1,
+        .pBufferBinds = &buffer_bind,
+        .imageOpaqueBindCount = 0,
+        .pImageOpaqueBinds = nullptr,
+        .imageBindCount = 0,
+        .pImageBinds = nullptr,
+        .signalSemaphoreCount = 0,
+        .pSignalSemaphores = nullptr,
+    };
+    const VkFenceCreateInfo fence_ci{
+        .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = 0,
+    };
+    vk::Fence fence = device.GetLogical().CreateFence(fence_ci);
+    VkResult bind_result = VK_ERROR_UNKNOWN;
+    {
+        std::scoped_lock lock{scheduler.submit_mutex};
+        bind_result = device.GetGraphicsQueue().BindSparse(bind_info, *fence);
+    }
+    if (bind_result != VK_SUCCESS) {
+        return SparseBuffer{};
+    }
+    fence.Wait();
+    return handle;
+}
+
+void MultiRangeBufferCache::RetireEntry(Scheduler& scheduler, Entry& entry) {
+    if (!entry.sparse_handle && !entry.gathered) {
+        return;
+    }
+    // PERF-65 (DUFOLIUM_PERF_RETIRED_GROW=1, a test): grow past MAX_RETIRED instead of waiting for the oldest. This runs while a draw
+    // binds its buffers, and a wait on the current tick submits it mid-draw.
+    static const bool grow = [] {
+        const char* const value = std::getenv("DUFOLIUM_PERF_RETIRED_GROW");
+        const bool on = value != nullptr && value[0] == '1';
+        if (on) {
+            LOG_INFO(Render_Vulkan, "Multi-range retired list grows instead of waiting (PERF-65)");
+        }
+        return on;
+    }();
+    // DUFOLIUM_TEST_NO_MID_DRAW_SUBMIT=1 (a test, restart; off by default): when the oldest
+    // retired entry belongs to the open submission, waiting for it submits in the middle of a
+    // draw's setup. The list grows by this entry instead; older ticks are still waited for.
+    static const bool no_mid_draw_submit = [] {
+        const char* const value = std::getenv("DUFOLIUM_TEST_NO_MID_DRAW_SUBMIT");
+        const bool on = value != nullptr && value[0] == '1' && value[1] == '\0';
+        if (on) {
+            LOG_INFO(Render_Vulkan, "Multi-range retired list: grows instead of waiting when "
+                                    "the wait would submit the open work "
+                                    "(DUFOLIUM_TEST_NO_MID_DRAW_SUBMIT=1, a test)");
+        }
+        return on;
+    }();
+    if (retired.size() >= MAX_RETIRED) {
+        DrainRetired(scheduler);
+    }
+    bool wait_for_oldest = !grow && retired.size() >= MAX_RETIRED;
+    if (wait_for_oldest && no_mid_draw_submit) {
+        u64 oldest = retired.front().tick;
+        for (const Retired& item : retired) {
+            oldest = (std::min)(oldest, item.tick);
+        }
+        if (oldest >= scheduler.CurrentTick()) {
+            wait_for_oldest = false;
+            static u64 grown{};
+            if ((++grown & (grown - 1)) == 0) {
+                LOG_INFO(Render_Vulkan,
+                         "Multi-range retired list full with only open work in it: grew to {} "
+                         "entries instead of submitting ({} times)",
+                         retired.size() + 1, grown);
+            }
+        }
+    }
+    if (wait_for_oldest) {
+        static u64 waits{};
+        if ((++waits & (waits - 1)) == 0) {
+            LOG_INFO(Render_Vulkan, "Multi-range retired list full: waited for the oldest ({} times)",
+                     waits);
+        }
+        u64 oldest = retired.front().tick;
+        for (const Retired& item : retired) {
+            if (item.tick < oldest) {
+                oldest = item.tick;
+            }
+        }
+        scheduler.Wait(oldest);
+        DrainRetired(scheduler);
+    }
+    retired.push_back(Retired{
+        .handle = std::move(entry.sparse_handle),
+        .gathered = std::move(entry.gathered),
+        .tick = scheduler.CurrentTick(),
+    });
+}
+
+void MultiRangeBufferCache::DrainRetired(Scheduler& scheduler) {
+    size_t index = 0;
+    while (index < retired.size()) {
+        if (scheduler.IsFree(retired[index].tick)) {
+            if (index + 1 != retired.size()) {
+                retired[index] = std::move(retired.back());
+            }
+            retired.pop_back();
+        } else {
+            ++index;
+        }
+    }
+}
+
+void MultiRangeBufferCache::TickFrame(Scheduler& scheduler) {
+    if (idle_retire_frames != 0) {
+        ++frame;
+        RetireIdle(scheduler);
+    }
+    DrainRetired(scheduler);
+}
+
+void MultiRangeBufferCache::RetireIdle(Scheduler& scheduler) {
+    const u64 before = idle_retired;
+    for (auto it = entries.begin(); it != entries.end();) {
+        Entry& entry = it->second;
+        if (frame - entry.last_used_frame <= idle_retire_frames) {
+            ++it;
+            continue;
+        }
+        ++idle_retired;
+        Common::SwitchUse::Add(Common::SwitchUse::Id::MultiRangeRetireFrames);
+        if (entry.gathered) {
+            idle_retired_bytes += entry.size;
+        }
+        RetireEntry(scheduler, entry);
+        it = entries.erase(it);
+    }
+    // Use counter: at each power of two of the frames that retired something.
+    if (idle_retired != before) {
+        static u64 walks{};
+        if ((++walks & (walks - 1)) == 0) {
+            LOG_INFO(Render_Vulkan,
+                     "Multi-range idle retire: {} buffers retired so far ({} MiB of gathered "
+                     "copies), {} still held, in {} frames",
+                     idle_retired, idle_retired_bytes >> 20, entries.size(), walks);
+        }
+    }
+}
+
+MultiRangeRef MultiRangeBufferCache::Get(const Device& device, Scheduler& scheduler,
+                                         MemoryAllocator& memory_allocator, u64 key,
+                                         std::span<const MultiRangeSource> sources,
+                                         VkDeviceSize total) {
+    if (sources.empty() || total == 0) {
+        return MultiRangeRef{};
+    }
+    if (!retired.empty()) {
+        DrainRetired(scheduler);
+    }
+    const u64 geometry = HashSources(sources);
+    const u64 content = HashContent(sources);
+    const auto it = entries.find(key);
+    if (it != entries.end() && it->second.geometry == geometry && it->second.size == total) {
+        Entry& entry = it->second;
+        entry.last_used_frame = frame;
+        if (entry.content != content) {
+            entry.content = content;
+            entry.dirty = true;
+        }
+        MultiRangeRef ref{
+            .handle = *entry.sparse_handle,
+            .address = entry.address,
+            .size = entry.size,
+            .sparse = true,
+            .needs_gather = false,
+        };
+        if (!entry.sparse_handle) {
+            ref.handle = *entry.gathered;
+            ref.sparse = false;
+            ref.needs_gather = entry.dirty;
+        }
+        return ref;
+    }
+    if (it != entries.end()) {
+        RetireEntry(scheduler, it->second);
+        entries.erase(it);
+    }
+
+    Entry entry{};
+    entry.geometry = geometry;
+    entry.content = content;
+    entry.size = total;
+    entry.last_used_frame = frame;
+    entry.owners.reserve(sources.size());
+    for (const MultiRangeSource& source : sources) {
+        entry.owners.push_back(source.handle);
+    }
+    if (CanBindSparse(sources)) {
+        entry.sparse_handle = CreateSparse(device, scheduler, sources, total);
+    }
+    if (!entry.sparse_handle) {
+        VkBufferUsageFlags flags = VK_BUFFER_USAGE_TRANSFER_SRC_BIT |
+                                   VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+                                   VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+        if (device.IsBufferDeviceAddressSupported()) {
+            flags |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+        }
+        const VkBufferCreateInfo gather_ci{
+            .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+            .pNext = nullptr,
+            .flags = 0,
+            .size = total,
+            .usage = flags,
+            .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+            .queueFamilyIndexCount = 0,
+            .pQueueFamilyIndices = nullptr,
+        };
+        entry.gathered = memory_allocator.CreateBuffer(gather_ci, MemoryUsage::DeviceLocal);
+        entry.dirty = true;
+    }
+    if (device.IsBufferDeviceAddressSupported()) {
+        VkBuffer address_handle = *entry.sparse_handle;
+        if (!entry.sparse_handle) {
+            address_handle = *entry.gathered;
+        }
+        entry.address = device.GetLogical().GetBufferDeviceAddress(address_handle);
+    }
+
+    MultiRangeRef ref{
+        .handle = *entry.sparse_handle,
+        .address = entry.address,
+        .size = entry.size,
+        .sparse = true,
+        .needs_gather = false,
+    };
+    if (!entry.sparse_handle) {
+        ref.handle = *entry.gathered;
+        ref.sparse = false;
+        ref.needs_gather = true;
+    }
+    entries.emplace(key, std::move(entry));
+    return ref;
+}
+
+void MultiRangeBufferCache::MarkGathered(u64 key) {
+    if (auto const it = entries.find(key); it != entries.end()) {
+        it->second.dirty = false;
+    }
+}
+
+void MultiRangeBufferCache::DropOwner(Scheduler& scheduler, VkBuffer owner) {
+    if (owner == VK_NULL_HANDLE) {
+        return;
+    }
+    for (auto it = entries.begin(); it != entries.end();) {
+        Entry& entry = it->second;
+        bool owned = false;
+        for (const VkBuffer handle : entry.owners) {
+            if (handle == owner) {
+                owned = true;
+                break;
+            }
+        }
+        if (!owned) {
+            ++it;
+            continue;
+        }
+        RetireEntry(scheduler, entry);
+        it = entries.erase(it);
+    }
+}
+
+void MultiRangeBufferCache::Invalidate(u64 key) {
+    if (auto const it = entries.find(key); it != entries.end()) {
+        it->second.dirty = true;
+    }
+}
+
+} // namespace Vulkan

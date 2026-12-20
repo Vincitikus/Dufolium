@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Dufolium contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+blank_issues_enabled: false
+contact_links:
+  - name: How to test Dufolium and send a report
+    url: https://github.com/Vincitikus/Dufolium/blob/main/TESTING.md
+    about: "Read this first: every step in plain words."

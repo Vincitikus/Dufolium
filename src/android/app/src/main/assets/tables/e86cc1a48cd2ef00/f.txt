@@ -1,0 +1,12 @@
+# Frame rate table (Dufolium answers). Each entry is listed in the game's Add-Ons.
+# Format: src/core/file_sys/frame_rate_table.h. Numbers only: no bytes of the game or of anyone's
+# patch. The routine and the step timing are Dufolium's own (core/loader/realtime_step.h, nx2_gsv.h WriteRealtimeStep).
+
+# The frame step (1/60-s units, 1.0 a frame at 60 fps) follows the host clock: each present the
+# emulator writes the smoothed time since the last one (hitches over 250 ms keep the last step,
+# clamped to 1/240..1/5 s). No CPU clock or speed setting can speed the game up or slow it down.
+patch Real-time step
+module main
+build E0F3CCFAF50065AE4EA01EB5AEB13B1A45DA3348
+realtime-step call 6E6CC4 hash 5E63E1792C0A384F register 8 cave 3C46200 state 4E9FE00 units 60
+end

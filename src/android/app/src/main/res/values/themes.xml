@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.DufoliumClassic.Splash.Main" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dufolium_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_dufolium_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.DufoliumClassic.Main</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorError">@color/dufolium_classic_error</item>
+        <item name="colorErrorContainer">@color/dufolium_errorContainer</item>
+        <item name="colorOnError">@color/dufolium_onError</item>
+        <item name="colorOnErrorContainer">@color/dufolium_onErrorContainer</item>
+        <item name="android:shadowColor">@color/dufolium_shadow</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <item name="sliderStyle">@style/DufoliumClassicSlider</item>
+
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <!-- Popup menu theme -->
+        <item name="popupMenuStyle">@style/DufoliumClassicPopupMenu</item>
+    </style>
+
+    <style name="Theme.Dufolium.Main" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary colors -->
+        <item name="colorPrimary">@color/dufolium_primary</item>
+        <item name="colorOnPrimary">@color/dufolium_on_primary</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primary_variant</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_on_primary</item>
+        <!-- Secondary colors -->
+        <item name="colorSecondary">@color/dufolium_secondary</item>
+        <item name="colorOnSecondary">@color/dufolium_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondary_variant</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_on_secondary</item>
+        <!-- Tertiary colors -->
+        <item name="colorTertiary">@color/dufolium_accent_purple</item>
+        <item name="colorOnTertiary">@color/dufolium_on_primary</item>
+        <item name="colorTertiaryContainer">@color/dufolium_accent_blue</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_on_primary</item>
+        <!-- Background and surface -->
+        <item name="android:colorBackground">@color/dufolium_background</item>
+        <item name="colorOnBackground">@color/dufolium_on_background</item>
+        <item name="colorSurface">@color/dufolium_surface</item>
+        <item name="colorOnSurface">@color/dufolium_on_surface</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_on_surface</item>
+        <!-- Outline and borders -->
+        <item name="colorOutline">@color/dufolium_border</item>
+        <item name="colorOutlineVariant">@color/dufolium_border_light</item>
+        <!-- Error colors -->
+        <item name="colorError">@color/dufolium_error</item>
+        <item name="colorErrorContainer">@color/dufolium_error</item>
+        <item name="colorOnError">@color/dufolium_on_primary</item>
+        <item name="colorOnErrorContainer">@color/dufolium_on_primary</item>
+        <!-- System UI -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <!-- Other theme attributes -->
+        <item name="android:shadowColor">@color/dufolium_overlay</item>
+        <item name="sliderStyle">@style/DufoliumSlider</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <!-- Material dialog theme -->
+        <item name="materialAlertDialogTheme">@style/DufoliumMaterialDialog</item>
+        <!-- Popup menu theme -->
+        <item name="popupMenuStyle">@style/DufoliumPopupMenu</item>
+        <item name="android:textColorPrimary">@color/dufolium_on_background</item>
+        <item name="android:itemTextAppearance">@style/TextAppearance.Material3.BodyLarge</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Blue" parent="Theme.DufoliumClassic.Main">
+        <!-- Blue theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_blue</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_blue</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_blue</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_blue</item>
+        <item name="colorSecondary">@color/dufolium_secondary_blue</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_blue</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_blue</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_blue</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_blue</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_blue</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_blue</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_blue</item>
+        <item name="android:colorBackground">@color/dufolium_background_blue</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_blue</item>
+        <item name="colorSurface">@color/dufolium_surface_blue</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_blue</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_blue</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_blue</item>
+        <item name="colorOutline">@color/dufolium_outline_blue</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_blue</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_blue</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_blue</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Blue</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Red" parent="Theme.DufoliumClassic.Main">
+        <!-- Red theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_red</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_red</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_red</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_red</item>
+        <item name="colorSecondary">@color/dufolium_secondary_red</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_red</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_red</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_red</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_red</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_red</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_red</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_red</item>
+        <item name="android:colorBackground">@color/dufolium_background_red</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_red</item>
+        <item name="colorSurface">@color/dufolium_surface_red</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_red</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_red</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_red</item>
+        <item name="colorOutline">@color/dufolium_outline_red</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_red</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_red</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_red</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Red</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Green" parent="Theme.DufoliumClassic.Main">
+        <!-- Green theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_green</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_green</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_green</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_green</item>
+        <item name="colorSecondary">@color/dufolium_secondary_green</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_green</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_green</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_green</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_green</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_green</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_green</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_green</item>
+        <item name="android:colorBackground">@color/dufolium_background_green</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_green</item>
+        <item name="colorSurface">@color/dufolium_surface_green</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_green</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_green</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_green</item>
+        <item name="colorOutline">@color/dufolium_outline_green</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_green</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_green</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_green</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Green</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Orange" parent="Theme.DufoliumClassic.Main">
+        <!-- Orange theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_orange</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_orange</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_orange</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_orange</item>
+        <item name="colorSecondary">@color/dufolium_secondary_orange</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_orange</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_orange</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_orange</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_orange</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_orange</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_orange</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_orange</item>
+        <item name="android:colorBackground">@color/dufolium_background_orange</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_orange</item>
+        <item name="colorSurface">@color/dufolium_surface_orange</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_orange</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_orange</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_orange</item>
+        <item name="colorOutline">@color/dufolium_outline_orange</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_orange</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_orange</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_orange</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Orange</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Yellow" parent="Theme.DufoliumClassic.Main">
+        <!-- Yellow theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_yellow</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_yellow</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_yellow</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_yellow</item>
+        <item name="colorSecondary">@color/dufolium_secondary_yellow</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_yellow</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_yellow</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_yellow</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_yellow</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_yellow</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_yellow</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_yellow</item>
+        <item name="android:colorBackground">@color/dufolium_background_yellow</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_yellow</item>
+        <item name="colorSurface">@color/dufolium_surface_yellow</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_yellow</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_yellow</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_yellow</item>
+        <item name="colorOutline">@color/dufolium_outline_yellow</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_yellow</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_yellow</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_yellow</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Yellow</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Violet" parent="Theme.DufoliumClassic.Main">
+        <!-- Violet theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_violet</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_violet</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_violet</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_violet</item>
+        <item name="colorSecondary">@color/dufolium_secondary_violet</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_violet</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_violet</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_violet</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_violet</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_violet</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_violet</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_violet</item>
+        <item name="android:colorBackground">@color/dufolium_background_violet</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_violet</item>
+        <item name="colorSurface">@color/dufolium_surface_violet</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_violet</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_violet</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_violet</item>
+        <item name="colorOutline">@color/dufolium_outline_violet</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_violet</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_violet</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_violet</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Violet</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Cyan" parent="Theme.DufoliumClassic.Main">
+        <!-- Cyan theme colors -->
+        <item name="colorPrimary">@color/dufolium_primary_cyan</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_cyan</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_cyan</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_cyan</item>
+        <item name="colorSecondary">@color/dufolium_secondary_cyan</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_cyan</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_cyan</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_cyan</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_cyan</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_cyan</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_cyan</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_cyan</item>
+        <item name="android:colorBackground">@color/dufolium_background_cyan</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_cyan</item>
+        <item name="colorSurface">@color/dufolium_surface_cyan</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_cyan</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_cyan</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_cyan</item>
+        <item name="colorOutline">@color/dufolium_outline_cyan</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_cyan</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_cyan</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_cyan</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Cyan</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Gray" parent="Theme.DufoliumClassic.Main">
+        <!-- Gray Theme Colors -->
+        <item name="colorPrimary">@color/dufolium_primary_gray</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_gray</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_gray</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_gray</item>
+        <item name="colorSecondary">@color/dufolium_secondary_gray</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_gray</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_gray</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_gray</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_gray</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_gray</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_gray</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_gray</item>
+        <item name="android:colorBackground">@color/dufolium_background_gray</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_gray</item>
+        <item name="colorSurface">@color/dufolium_surface_gray</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_gray</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_gray</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_gray</item>
+        <item name="colorOutline">@color/dufolium_outline_gray</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_gray</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_gray</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_gray</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.Gray</item>
+    </style>
+
+    <style name="Theme.DufoliumClassic.Main.Pink" parent="Theme.DufoliumClassic.Main">
+        <!-- Pink Theme Colors -->
+        <item name="colorPrimary">@color/dufolium_primary_pink</item>
+        <item name="colorOnPrimary">@color/dufolium_onPrimary_pink</item>
+        <item name="colorPrimaryContainer">@color/dufolium_primaryContainer_pink</item>
+        <item name="colorOnPrimaryContainer">@color/dufolium_onPrimaryContainer_pink</item>
+        <item name="colorSecondary">@color/dufolium_secondary_pink</item>
+        <item name="colorOnSecondary">@color/dufolium_onSecondary_pink</item>
+        <item name="colorSecondaryContainer">@color/dufolium_secondaryContainer_pink</item>
+        <item name="colorOnSecondaryContainer">@color/dufolium_onSecondaryContainer_pink</item>
+        <item name="colorTertiary">@color/dufolium_tertiary_pink</item>
+        <item name="colorOnTertiary">@color/dufolium_onTertiary_pink</item>
+        <item name="colorTertiaryContainer">@color/dufolium_tertiaryContainer_pink</item>
+        <item name="colorOnTertiaryContainer">@color/dufolium_onTertiaryContainer_pink</item>
+        <item name="android:colorBackground">@color/dufolium_background_pink</item>
+        <item name="colorOnBackground">@color/dufolium_onBackground_pink</item>
+        <item name="colorSurface">@color/dufolium_surface_pink</item>
+        <item name="colorOnSurface">@color/dufolium_onSurface_pink</item>
+        <item name="colorSurfaceVariant">@color/dufolium_surfaceVariant_pink</item>
+        <item name="colorOnSurfaceVariant">@color/dufolium_onSurfaceVariant_pink</item>
+        <item name="colorOutline">@color/dufolium_outline_pink</item>
+        <item name="colorOnSurfaceInverse">@color/dufolium_inverseOnSurface_pink</item>
+        <item name="colorSurfaceInverse">@color/dufolium_inverseSurface_pink</item>
+        <item name="colorPrimaryInverse">@color/dufolium_inversePrimary_pink</item>
+
+        <item name="materialAlertDialogTheme">@style/DufoliumClassicMaterialDialog.PINK</item>
+    </style>
+
+</resources>
